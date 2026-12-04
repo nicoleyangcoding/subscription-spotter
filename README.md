@@ -60,6 +60,7 @@ You can pass several files at once, for example a checking account and a credit 
 | `--include-income` | Also list recurring money in, like paychecks, in its own section |
 | `--rename FILE` | Name merchants yourself (see below) |
 | `--ics FILE` | Also write expected renewals to a calendar file (see below) |
+| `--html FILE` | Also write the results as a single page you can open in a browser |
 | `--currency SYMBOL` | Symbol shown before amounts (default `$`) |
 | `--format json` / `csv` | Machine-readable output |
 | `--dayfirst` | Read ambiguous dates like `03/04/2026` as 3 April |
@@ -82,6 +83,10 @@ Then pass it with `subspot transactions.csv --rename renames.txt`. A rule applie
 ## Renewal reminders
 
 `subspot transactions.csv --ics renewals.ics` also writes a calendar file with an event on the date each active charge is next expected, repeating on its schedule. Import it into Apple Calendar, Google Calendar or Outlook. Each event has a reminder 1 day before, or 2 weeks before for yearly charges and 1 week before for 3- and 6-monthly ones, so a yearly renewal doesn't catch you by surprise. Running it again on a newer statement and re-importing updates the same events instead of adding copies.
+
+## HTML report
+
+`subspot transactions.csv --html report.html` also writes the results as one self-contained HTML file: totals per year and per month, the active charges with price increases highlighted, possibly cancelled ones, and recurring income when you pass `--include-income`. It has no scripts and loads nothing from the internet, so it's safe to keep next to your statements or print.
 
 ## How it decides something is recurring
 

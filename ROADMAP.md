@@ -3,7 +3,7 @@
 Small, focused releases. Suggestions are welcome in [issues](https://github.com/nicoleyangcoding/subscription-spotter/issues).
 
 ## 0.2
-- [ ] `--html report.html`: a single-file report you can open in a browser
+- [x] `--html report.html`: a single-file report you can open in a browser
 - [x] `--since 2026-01-01` to limit the date range
 - [x] Recurring income section (paychecks, refunds) behind `--include-income`
 

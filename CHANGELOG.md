@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-04
+
+### Added
+- `--html FILE` to also write the results as a single HTML page with totals, active and possibly cancelled charges, highlighted price increases and, with `--include-income`, recurring income. It works offline and contains no scripts.
+
 ## [0.5.0] - 2026-11-25
 
 ### Added

@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import __version__
 from .detect import Subscription, find_subscriptions
+from .htmlreport import page
 from .load import Columns, LoadError, Transaction, read_csv, read_renames
 from .renewals import ics
 
@@ -132,7 +133,8 @@ def build_parser() -> argparse.ArgumentParser:
             "  subspot transactions.csv --since 2026-01-01\n"
             "  subspot transactions.csv --include-income\n"
             "  subspot transactions.csv --rename renames.txt\n"
-            "  subspot transactions.csv --ics renewals.ics"
+            "  subspot transactions.csv --ics renewals.ics\n"
+            "  subspot transactions.csv --html report.html"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -156,6 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument("--ics", metavar="FILE", help="also write expected renewals to an .ics calendar file")
+    parser.add_argument("--html", metavar="FILE", help="also write the results as a single HTML page")
 
     cols = parser.add_argument_group("column and format overrides (normally detected automatically)")
     cols.add_argument("--date-col", metavar="NAME")
@@ -227,6 +230,20 @@ def main(argv: list[str] | None = None) -> int:
         noun = "renewal" if count == 1 else "renewals"
         print(f"Wrote {count} {noun} to {args.ics}.", file=sys.stderr)
 
+    first = min(t.date for t in transactions)
+    last = max(t.date for t in transactions)
+    if args.html:
+        text = page(
+            subs, args.currency, first, last, len(transactions), income if args.include_income else None
+        )
+        try:
+            with open(args.html, "w", encoding="utf-8") as f:
+                f.write(text)
+        except OSError as exc:
+            print(f"subspot: can't write {args.html}: {exc.strerror}", file=sys.stderr)
+            return 2
+        print(f"Wrote the report to {args.html}.", file=sys.stderr)
+
     if args.include_income:
         rows = as_rows(subs, "charge") + as_rows(income, "income")
     else:
@@ -240,8 +257,6 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         writer.writerows(rows)
     else:
-        first = min(t.date for t in transactions)
-        last = max(t.date for t in transactions)
         print(f"Read {len(transactions)} transactions from {first} to {last}.\n")
         print(report(subs, args.currency))
         if args.include_income:
