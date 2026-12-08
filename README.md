@@ -61,6 +61,7 @@ You can pass several files at once, for example a checking account and a credit 
 | `--rename FILE` | Name merchants yourself (see below) |
 | `--ics FILE` | Also write expected renewals to a calendar file (see below) |
 | `--html FILE` | Also write the results as a single page you can open in a browser |
+| `--compare FILE` | Show what changed since an earlier run saved with `--format json` (see below) |
 | `--currency SYMBOL` | Symbol shown before amounts (default `$`) |
 | `--format json` / `csv` | Machine-readable output |
 | `--dayfirst` | Read ambiguous dates like `03/04/2026` as 3 April |
@@ -87,6 +88,24 @@ Then pass it with `subspot transactions.csv --rename renames.txt`. A rule applie
 ## HTML report
 
 `subspot transactions.csv --html report.html` also writes the results as one self-contained HTML file: totals per year and per month, the active charges with price increases highlighted, possibly cancelled ones, and recurring income when you pass `--include-income`. It has no scripts and loads nothing from the internet, so it's safe to keep next to your statements or print.
+
+## What changed since last time
+
+Save a run as JSON, and compare a newer statement against it later:
+
+```bash
+subspot june.csv --format json > june.json
+subspot december.csv --compare june.json
+```
+
+```
+Since june.json:
+  new      Cloudbox Storage, $2.99 every month
+  gone     Gamehub Plus
+  price    Streamflix, $15.49 -> $17.99
+```
+
+"New" charges are active now but weren't in the earlier run, "gone" ones were active then and aren't now, and "price" lists charges whose amount changed. Names are matched ignoring case, so use the same `--rename` file for both runs. With `--format json` or `csv`, the comparison goes to stderr so the output stays machine-readable.
 
 ## How it decides something is recurring
 

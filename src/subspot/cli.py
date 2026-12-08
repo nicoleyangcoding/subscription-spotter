@@ -10,6 +10,7 @@ import sys
 from decimal import Decimal, InvalidOperation
 
 from . import __version__
+from .compare import Changes, compare, read_previous
 from .detect import Subscription, find_subscriptions
 from .htmlreport import page
 from .load import Columns, LoadError, Transaction, read_csv, read_renames
@@ -96,6 +97,19 @@ def income_report(income: list[Subscription], symbol: str) -> str:
     return "\n".join(parts)
 
 
+def changes_report(changes: Changes, symbol: str, source: str) -> str:
+    if not changes:
+        return f"No changes since {source}."
+    parts = [f"Since {source}:"]
+    for s in changes.new:
+        parts.append(f"  new      {s.name}, {money(s.amount, symbol)} every {s.frequency.label}")
+    for name in changes.gone:
+        parts.append(f"  gone     {name}")
+    for s, before in changes.repriced:
+        parts.append(f"  price    {s.name}, {money(before, symbol)} -> {money(s.amount, symbol)}")
+    return "\n".join(parts)
+
+
 def as_rows(subs: list[Subscription], kind: str | None = None) -> list[dict[str, object]]:
     return [
         {
@@ -134,7 +148,9 @@ def build_parser() -> argparse.ArgumentParser:
             "  subspot transactions.csv --include-income\n"
             "  subspot transactions.csv --rename renames.txt\n"
             "  subspot transactions.csv --ics renewals.ics\n"
-            "  subspot transactions.csv --html report.html"
+            "  subspot transactions.csv --html report.html\n"
+            "  subspot transactions.csv --format json > june.json\n"
+            "  subspot newer.csv --compare june.json"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -159,6 +175,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser.add_argument("--ics", metavar="FILE", help="also write expected renewals to an .ics calendar file")
     parser.add_argument("--html", metavar="FILE", help="also write the results as a single HTML page")
+    parser.add_argument(
+        "--compare",
+        metavar="FILE",
+        help="show new, gone and repriced charges since an earlier run saved with --format json",
+    )
 
     cols = parser.add_argument_group("column and format overrides (normally detected automatically)")
     cols.add_argument("--date-col", metavar="NAME")
@@ -192,7 +213,10 @@ def main(argv: list[str] | None = None) -> int:
 
     transactions = []
     renames = None
+    previous = None
     try:
+        if args.compare:
+            previous = read_previous(args.compare)
         if args.rename:
             renames = read_renames(args.rename)
         for path in args.files:
@@ -244,6 +268,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(f"Wrote the report to {args.html}.", file=sys.stderr)
 
+    changes = compare(subs, previous) if previous is not None else None
+    if changes is not None and args.format != "table":
+        print(changes_report(changes, args.currency, args.compare), file=sys.stderr)
+
     if args.include_income:
         rows = as_rows(subs, "charge") + as_rows(income, "income")
     else:
@@ -262,6 +290,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.include_income:
             print()
             print(income_report(income, args.currency))
+        if changes is not None:
+            print()
+            print(changes_report(changes, args.currency, args.compare))
     return 0
 
 
