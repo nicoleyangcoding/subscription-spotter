@@ -10,7 +10,7 @@ Small, focused releases. Suggestions are welcome in [issues](https://github.com/
 ## 0.3
 - [x] Export renewal dates to an `.ics` calendar, to get reminded before yearly renewals
 - [x] Compare two runs and show new or cancelled subscriptions
-- [ ] Support OFX/QFX files in addition to CSV
+- [x] Support OFX/QFX files in addition to CSV
 
 ## Later
 - [x] Optional rules file for renaming merchants (`"AMZN PRIME" -> "Prime membership"`)

@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-15
+
+### Added
+- OFX and QFX (Quicken) statements work the same way as CSV files, and you can mix them in one run
+
 ## [0.7.0] - 2026-12-08
 
 ### Added

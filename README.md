@@ -2,7 +2,7 @@
 
 Find the recurring charges hiding in your bank statement, without giving anyone your bank login.
 
-Export your transactions as a CSV file, run one command, and see every subscription, what it costs per year, and which ones quietly went up in price. Everything runs on your computer. Nothing is uploaded.
+Export your transactions as a CSV, OFX or QFX file, run one command, and see every subscription, what it costs per year, and which ones quietly went up in price. Everything runs on your computer. Nothing is uploaded.
 
 ```
 $ subspot examples/sample-statement.csv
@@ -36,7 +36,7 @@ subspot transactions.csv
 
 To try it before using your own data, run it on the made-up statement in [examples/sample-statement.csv](examples/sample-statement.csv).
 
-## Getting a CSV from your bank
+## Getting a file from your bank
 
 Most banks and card providers offer this in online banking, usually under **Statements**, **Activity** or **Download transactions**. Choose **CSV** (sometimes called "spreadsheet" or "Excel CSV"). Export at least 3 months, and ideally 12, so yearly charges show up too.
 
@@ -49,6 +49,10 @@ Most banks and card providers offer this in online banking, usually under **Stat
 - account details printed above the header row
 
 You can pass several files at once, for example a checking account and a credit card: `subspot checking.csv card.csv`.
+
+### OFX and QFX files
+
+If your bank offers **OFX** or **QFX** (often called "Quicken" or "Money"), that works too: `subspot checking.ofx`. These files already say which field is which, so the column and date options don't apply. You can mix them with CSV files in one run, but don't pass the same period for the same account twice, or its charges are counted twice.
 
 ## Options
 
@@ -122,7 +126,7 @@ Groceries and restaurants rarely show up, because their amounts vary too much. R
 
 - `subspot` makes no network connections, needs no account, and has no dependencies beyond Python itself.
 - It only reads the files you pass and prints to your terminal.
-- Don't commit real statements to git. This repo's `.gitignore` blocks CSV files outside `examples/`.
+- Don't commit real statements to git. This repo's `.gitignore` blocks CSV files outside `examples/`, and all OFX and QFX files.
 
 ## Disclaimer
 

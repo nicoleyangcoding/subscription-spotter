@@ -1,3 +1,3 @@
-"""Find recurring charges in a bank or card CSV export, offline."""
+"""Find recurring charges in bank or card CSV, OFX and QFX exports, offline."""
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

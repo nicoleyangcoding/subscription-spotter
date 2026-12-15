@@ -14,6 +14,7 @@ from .compare import Changes, compare, read_previous
 from .detect import Subscription, find_subscriptions
 from .htmlreport import page
 from .load import Columns, LoadError, Transaction, read_csv, read_renames
+from .ofx import is_ofx, read_ofx
 from .renewals import ics
 
 
@@ -139,11 +140,12 @@ def iso_date(text: str) -> dt.date:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="subspot",
-        description="Find recurring charges in bank or card CSV exports. Runs offline; nothing is uploaded.",
+        description="Find recurring charges in bank or card exports. Runs offline; nothing is uploaded.",
         epilog=(
             "Examples:\n"
             "  subspot transactions.csv\n"
             "  subspot jan-jun.csv jul-dec.csv --currency EUR\n"
+            "  subspot checking.ofx card.qfx\n"
             "  subspot transactions.csv --since 2026-01-01\n"
             "  subspot transactions.csv --include-income\n"
             "  subspot transactions.csv --rename renames.txt\n"
@@ -154,7 +156,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("files", nargs="+", help="one or more CSV exports")
+    parser.add_argument("files", nargs="+", help="one or more CSV, OFX or QFX exports")
     parser.add_argument("--format", choices=["table", "csv", "json"], default="table")
     parser.add_argument("--currency", default="$", help="symbol to show before amounts (default: $)")
     parser.add_argument(
@@ -220,6 +222,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.rename:
             renames = read_renames(args.rename)
         for path in args.files:
+            if is_ofx(path):
+                transactions += read_ofx(path, charges_positive)
+                continue
             transactions += read_csv(
                 path,
                 columns=columns,
